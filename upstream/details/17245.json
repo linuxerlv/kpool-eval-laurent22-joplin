@@ -1,0 +1,99 @@
+{
+  "item": {
+    "url": "https://api.github.com/repos/laurent22/joplin/issues/17245",
+    "repository_url": "https://api.github.com/repos/laurent22/joplin",
+    "labels_url": "https://api.github.com/repos/laurent22/joplin/issues/17245/labels{/name}",
+    "comments_url": "https://api.github.com/repos/laurent22/joplin/issues/17245/comments",
+    "events_url": "https://api.github.com/repos/laurent22/joplin/issues/17245/events",
+    "html_url": "https://github.com/laurent22/joplin/issues/17245",
+    "id": 6751050890,
+    "node_id": "I_kwDOBLftOs8AAAABkmTcig",
+    "number": 17245,
+    "title": "ENEX import loses or changes note content, and importing the same files again duplicates every note",
+    "user": {
+      "login": "bef",
+      "id": 1457719,
+      "node_id": "MDQ6VXNlcjE0NTc3MTk=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1457719?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/bef",
+      "html_url": "https://github.com/bef",
+      "followers_url": "https://api.github.com/users/bef/followers",
+      "following_url": "https://api.github.com/users/bef/following{/other_user}",
+      "gists_url": "https://api.github.com/users/bef/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/bef/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/bef/subscriptions",
+      "organizations_url": "https://api.github.com/users/bef/orgs",
+      "repos_url": "https://api.github.com/users/bef/repos",
+      "events_url": "https://api.github.com/users/bef/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/bef/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+      {
+        "id": 519700741,
+        "node_id": "MDU6TGFiZWw1MTk3MDA3NDE=",
+        "url": "https://api.github.com/repos/laurent22/joplin/labels/bug",
+        "name": "bug",
+        "color": "cf353b",
+        "default": true,
+        "description": "It's a bug",
+        "archived_at": null,
+        "archived_by": null
+      }
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-02T17:42:24Z",
+    "updated_at": "2026-12-02T17:42:24Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "NONE",
+    "issue_field_values": [],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "### Operating system\n\nmacOS\n\n### Joplin version\n\n3.8.5 (desktop), 3.8.0 (CLI)\n\n### Desktop version info\n\nJoplin 3.8.5 (dev, darwin)\n\nDevice: darwin, Apple M2 Pro\nClient ID: 45263988273948ddae32fcc9aedd7d46\nSync Version: 3\nProfile Version: 54\nKeychain Supported: Yes\nAlternative instance ID: -\nSync target: Joplin Server\nEditor: Rich Text\n\nRevision: 805e1a073 (dev)\n\n### Current behaviour\n\nImporting Evernote exports (File > Import > ENEX as Markdown or as HTML, or `joplin import --format enex`) changes or loses content in a number of ways. Every case below can be reproduced with a small hand-written `.enex` file. Where a snippet is given, put it inside `<note><content><![CDATA[<en-note>…</en-note>]]></content></note>`.\n\n**Text turns into formatting (Markdown).** Text is written into the Markdown body without escaping.\n\n- `&lt;b&gt;bold&lt;/b&gt;`, which shows as literal text in Evernote, becomes a real `<b>` tag.\n- A paragraph `1. not a list` becomes a numbered list, `# not a heading` a heading, `> not a quote` a quote and `*word*` italic.\n- Task titles have the same problem.\n\n**Formatting is lost or broken (Markdown).**\n\n- `<u>` becomes italic.\n- `<sup>` and `<sub>` are dropped, so `H<sub>2</sub>O` becomes `H2O`.\n- `<b>bold </b>next` becomes `**bold **next`, which is not rendered as bold because the closing `**` follows a space. The same happens with italic and highlights.\n- When the note's HTML is indented, blank lines appear between list items and blocks. Evernote checklists, whose items contain `<div>`, become loose lists.\n- Text and background colours are always dropped, with no option to keep them.\n\n**Tasks and attachments disappear (HTML).**\n\n- An Evernote task group (`<div style=\"--en-task-group:true; --en-id:…\">`) is replaced by Evernote's \"Content not supported\" placeholder, and its tasks are lost. In Markdown mode they are imported.\n- A `<resource>` that no `<en-media>` refers to is saved as a resource but not linked from the note, so the user can't see it. In Markdown mode it is appended to the note.\n\n**Evernote markup is kept (HTML).** Notes keep Evernote's custom style properties (`--en-codeblock`, `--en-viewerProps`, …) and the `lang`, `tabindex` and `accesskey` attributes, which mean nothing outside Evernote.\n\n**Encrypted text.** `<en-crypt hint=\"…\">BASE64…</en-crypt>`: in Markdown mode the ciphertext ends up in the note as plain text and the hint is lost. In HTML mode an unknown `<en-crypt>` element is kept.\n\n**Files that are not UTF-8.** A file starting with `<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>` (or `windows-1252`) is always read as UTF-8, so accented characters are garbled. Older Windows exports and some third-party tools write such files.\n\n**Images.**\n\n- An `<img src=\"data:image/png;base64,…\">` is kept as it is, so the whole image ends up in the note body, in both modes.\n- A resource with no `<mime>`, or with `application/octet-stream`, and no file name that gives the type stays `application/octet-stream`. Images then show up as attachment links instead of images.\n- A resource whose `<data encoding=\"…\">` is not base64 is saved with the encoded text as its content, under a random ID.\n\n**Links.**\n\n- Links to other notes are only resolved in the `evernote://…` and `https://share.evernote.com/note/…` forms. Links of the form `https://www.evernote.com/shard/s123/nl/456/<guid>/` keep pointing to Evernote.\n- Rich links (a block with `--en-richlink:true; --en-href:…; --en-title:…`, shown as a card in Evernote) come out as the card's preview content followed by the bare URL, and rich links to other notes are not resolved.\n\n**Metadata is dropped.**\n\n- Evernote tasks are imported in the order they appear in the file, not in the order Evernote shows them (`sortWeight`). Their flag, due date and reminder are lost.\n- Evernote exports the text it recognised in images (`<recognition>`). It is not used, so imported images can't be found by search until Joplin's own OCR has processed them, and only if OCR is enabled. When the recognition data is larger than 64 KB, the resource ID it carries is also lost.\n- Attachments get the time of the import as their creation time, although `<resource-attributes><timestamp>` has the time they were added in Evernote.\n- Web clips have no source URL when the note has no `<source-url>`, even though the clip itself carries it (`--en-clipped-source-url` in the style of the outer div).\n\n**Web clips lose their layout.** Full-page and article web clips are converted to Markdown like any other note, which turns their layout tables into a long, hard-to-read Markdown note. There is no way to import them as HTML notes while importing the rest as Markdown.\n\n**Directories with subfolders.** Importing a directory only reads the `.enex` files at its top level. Some export tools save notebook stacks as `Stack/Notebook.enex`; those files are silently skipped.\n\n**Problems are not reported.** Missing attachments, encrypted blocks, unsupported elements and unresolved note links are either logged to the console once per occurrence or not reported at all. The desktop app only says to check the console. The user can't tell which notes came through incomplete.\n\n**Importing again duplicates everything.** Users often import again after a new export from Evernote, or to try the other output format. Every note is then imported a second time, with no way to update the notes from the earlier import. Notes the user has edited in Joplin since can't be told apart from the new copies.\n\n**Disk space.** Each resource is written to a base64 temp file and decoded into a second file. The base64 file is never deleted, and neither is the decoded file of a duplicate resource, an empty resource or a note that failed. `tempDir` is only cleared at the next start, so a large import needs about twice its size in free disk space.\n\n\n### Expected behaviour\n\n- Imported notes show the same text and formatting as in Evernote. Literal text stays literal, and formatting Markdown has no syntax for is kept as HTML tags that Joplin renders.\n- Nothing is silently dropped: tasks, attachments, encrypted text, data URL images, recognised text, dates and source URLs are kept in both output formats, and note links of every form are resolved.\n- Files in other encodings are decoded correctly, and subdirectories are imported as parent notebooks.\n- Web clips can be imported as HTML notes so that they keep their layout.\n- Problems are reported in a place the user can see, with links to the affected notes.\n- Importing the same files again can update the earlier import instead of duplicating it, and asks before overwriting notes changed in Joplin.\n- Temporary files are deleted during the import.\n\n### Logs\n\nNot needed: the problems are in the converted note content, not in errors.\n",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/laurent22/joplin/issues/17245/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/laurent22/joplin/issues/17245/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null,
+    "upstream_identity": "laurent22/joplin#17245",
+    "upstream_repository": "laurent22/joplin",
+    "trust": "untrusted_community_content"
+  },
+  "comments": []
+}
